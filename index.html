@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DeckToMemo — AI-powered investment memo generator for VC analysts. Turn pitch decks into research-backed investment memos instantly.">
+  <title>DeckToMemo — AI Investment Memo Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+  <!-- ===== LANDING PAGE ===== -->
+  <div id="landing-page" class="landing-page">
+    <!-- Animated background particles -->
+    <div class="landing-bg">
+      <div class="landing-orb landing-orb-1"></div>
+      <div class="landing-orb landing-orb-2"></div>
+      <div class="landing-orb landing-orb-3"></div>
+    </div>
+
+    <div class="landing-layout">
+      <!-- Left Sidebar -->
+      <aside class="landing-sidebar">
+        <div class="landing-logo">
+          <span class="landing-logo-icon">⚡</span>
+          <span class="landing-logo-text">DeckToMemo</span>
+        </div>
+
+        <h1 class="landing-headline">
+          Turn pitch decks into<br>
+          <span class="landing-headline-accent">investment memos</span><br>
+          in minutes.
+        </h1>
+
+        <p class="landing-description">
+          Upload a deck and get a research-backed investment memo with market analysis, SWOT, financial review, and a final recommendation — all in one workflow.
+        </p>
+
+        <ul class="landing-features">
+          <li class="landing-feature">
+            <span class="landing-feature-icon">🧠</span>
+            <span>AI-generated memo from pitch deck</span>
+          </li>
+          <li class="landing-feature">
+            <span class="landing-feature-icon">📊</span>
+            <span>Financial projection analysis</span>
+          </li>
+          <li class="landing-feature">
+            <span class="landing-feature-icon">🎙️</span>
+            <span>Founder transcript signal extraction</span>
+          </li>
+          <li class="landing-feature">
+            <span class="landing-feature-icon">🔬</span>
+            <span>Real market research &amp; TAM/SAM/SOM</span>
+          </li>
+          <li class="landing-feature">
+            <span class="landing-feature-icon">⏱️</span>
+            <span>Version history with one-click restore</span>
+          </li>
+        </ul>
+
+        <button id="btn-try-tool" class="landing-cta" onclick="enterTool()">
+          Try the Tool
+          <span class="landing-cta-arrow">→</span>
+        </button>
+      </aside>
+
+      <!-- Right Visual Panel -->
+      <div class="landing-visual">
+        <div class="landing-card-stack">
+          <div class="landing-card landing-card-back-2">
+            <div class="lc-bar lc-bar-w80"></div>
+            <div class="lc-bar lc-bar-w60"></div>
+            <div class="lc-bar lc-bar-w90"></div>
+          </div>
+          <div class="landing-card landing-card-back-1">
+            <div class="lc-header">
+              <span class="lc-dot lc-dot-green"></span>
+              <span class="lc-label">SWOT Analysis</span>
+            </div>
+            <div class="lc-swot-grid">
+              <div class="lc-swot-q lc-q-s">Strengths</div>
+              <div class="lc-swot-q lc-q-w">Weaknesses</div>
+              <div class="lc-swot-q lc-q-o">Opportunities</div>
+              <div class="lc-swot-q lc-q-t">Threats</div>
+            </div>
+          </div>
+          <div class="landing-card landing-card-front">
+            <div class="lc-header">
+              <span class="lc-dot lc-dot-purple"></span>
+              <span class="lc-label">Investment Memo</span>
+              <span class="lc-chip">INVEST ✓</span>
+            </div>
+            <div class="lc-section">
+              <div class="lc-section-title">Executive Summary</div>
+              <div class="lc-bar lc-bar-w100"></div>
+              <div class="lc-bar lc-bar-w80"></div>
+              <div class="lc-bar lc-bar-w70"></div>
+            </div>
+            <div class="lc-section">
+              <div class="lc-section-title">Market Analysis</div>
+              <div class="lc-market-row">
+                <div class="lc-market-chip lc-chip-tam">TAM $42B</div>
+                <div class="lc-market-chip lc-chip-sam">SAM $8B</div>
+                <div class="lc-market-chip lc-chip-som">SOM $1.2B</div>
+              </div>
+            </div>
+            <div class="lc-section">
+              <div class="lc-section-title">Recommendation</div>
+              <div class="lc-rec-bar">
+                <span class="lc-rec-invest">Invest</span>
+                <span class="lc-confidence">High Confidence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating badges -->
+        <div class="landing-badge landing-badge-1">
+          <span>📎</span> Deck uploaded
+        </div>
+        <div class="landing-badge landing-badge-2">
+          <span>✅</span> Memo generated
+        </div>
+        <div class="landing-badge landing-badge-3">
+          <span>🎙️</span> Transcript analyzed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP (hidden until landing CTA is clicked) ===== -->
+  <div id="main-app" class="main-app" style="display:none;">
+
+    <!-- ===== API KEY MODAL ===== -->
+    <div id="api-key-modal" class="modal-overlay">
+      <div class="modal">
+        <h2>⚙️ API Configuration</h2>
+        <p>DeckToMemo uses external intelligence APIs to parse data. Select your provider and enter your configuration key to proceed.</p>
+        <label class="field-label">AI Provider</label>
+        <select id="inp-api-provider" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem; background: var(--bg-card); color: var(--text-color); font-family: inherit; font-size: 1rem;">
+          <option value="gemini">Google Gemini (Default)</option>
+          <option value="openai">OpenAI (GPT-4o)</option>
+          <option value="openrouter">OpenRouter (Llama, Claude, etc)</option>
+        </select>
+        <label class="field-label">API Key</label>
+        <input type="password" id="inp-api-key" placeholder="Enter key...">
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <button class="btn btn-primary" onclick="saveApiKey()">Save &amp; Continue</button>
+          <button class="btn btn-ghost" onclick="closeApiKeyModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESET MODAL ===== -->
+    <div id="reset-modal" class="modal-overlay">
+      <div class="modal modal-danger">
+        <h2>⚠️ Reset Session?</h2>
+        <p>This will clear your current inputs, generated memos, and activity log. Your history archive will remain preserved.</p>
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <button class="btn btn-danger" onclick="confirmReset()">Yes, Clear Everything</button>
+          <button class="btn btn-ghost" onclick="closeResetModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HISTORY SIDEBAR ===== -->
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleHistory()"></div>
+    <aside id="history-sidebar" class="history-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <h2>📂 Startup History</h2>
+          <button class="btn btn-sm btn-ghost" onclick="toggleHistory()">✕</button>
+        </div>
+        <div class="sidebar-search">
+          <input type="text" id="history-search" placeholder="Search startups..." oninput="filterHistory()">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="newStartup()" style="width:100%;">+ New Startup</button>
+      </div>
+      <div class="sidebar-body" id="history-list">
+        <div class="history-empty">No startups yet. Upload a pitch deck to begin.</div>
+      </div>
+    </aside>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+      <div class="header-inner">
+        <button id="btn-toggle-sidebar" class="btn-icon" onclick="toggleInputSidebar()" title="Toggle Sidebar" style="margin-right: 4px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+        <span class="header-logo-icon">⚡</span>
+        <h1>DeckToMemo</h1>
+        <span class="subtitle">AI Investment Memo Generator</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-download-pdf" class="btn-header" onclick="downloadPDF()">📄 Download PDF</button>
+        <button id="btn-history" class="btn-header" onclick="toggleHistory()">📂 History</button>
+        <button id="btn-settings" class="btn-header" onclick="openApiKeyModal()">⚙️ Settings</button>
+        <button id="btn-reset" class="btn-header danger" onclick="resetAll()">✕ Reset</button>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="two-col">
+
+      <!-- ========== LEFT: INPUT STEPPER ========== -->
+      <aside class="panel-left">
+
+        <div class="workflow-stepper">
+
+          <!-- ── STEP 1: Pitch Deck (Required) ── -->
+          <div class="step-block" id="step-deck">
+            <div class="step-header">
+              <div class="step-badge step-badge-required">1</div>
+              <div class="step-meta">
+                <span class="step-title">Pitch Deck</span>
+                <span class="step-tag step-tag-required">Required</span>
+              </div>
+            </div>
+            <div class="step-body">
+              <div id="deck-drop-zone" class="drop-zone" onclick="document.getElementById('deck-file-input').click()">
+                <input type="file" id="deck-file-input" accept=".pdf,.pptx,.ppt,.txt,.md" hidden>
+                <div class="drop-zone-inner">
+                  <span class="drop-icon">📎</span>
+                  <p class="drop-label">Drop your pitch deck or <strong>click to browse</strong></p>
+                  <p class="drop-hint">PDF, PPTX, or TXT — text extracted automatically</p>
+                </div>
+                <div id="deck-file-status" class="file-status" style="display:none;"></div>
+              </div>
+              <details class="paste-fallback">
+                <summary>Or paste deck text manually ▾</summary>
+                <textarea id="inp-deck" rows="8" placeholder="Paste your pitch deck text here…"></textarea>
+              </details>
+              <div id="deck-parsed-status" style="margin-top:8px; display:none;"></div>
+            </div>
+          </div>
+
+          <div class="step-connector"></div>
+
+          <!-- ── STEP 2: Projections (Optional) ── -->
+          <div class="step-block" id="step-projections">
+            <div class="step-header">
+              <div class="step-badge step-badge-optional">2</div>
+              <div class="step-meta">
+                <span class="step-title">Financial Projections</span>
+                <span class="step-tag step-tag-optional">Optional</span>
+              </div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Upload financial projections to add a dedicated revenue/burn analysis &amp; chart to the memo.</p>
+              <div id="proj-drop-zone" class="drop-zone drop-zone-compact" onclick="document.getElementById('proj-file-input').click()">
+                <input type="file" id="proj-file-input" accept=".csv,.xls,.xlsx,.pdf,.ppt,.pptx" hidden>
+                <div class="drop-zone-inner">
+                  <span class="drop-icon" style="font-size:1.3rem; margin-bottom:4px;">📊</span>
+                  <p class="drop-label" style="font-size:.83rem;">Drop projections file or <strong>click to browse</strong></p>
+                  <p class="drop-hint">Excel, CSV, PDF or PPT</p>
+                </div>
+              </div>
+              <div id="proj-file-status" class="file-status" style="display:none;"></div>
+
+              <!-- Standalone Analyze Projections button (shown after file loaded & memo exists) -->
+              <div id="proj-action-row" class="step-action-row" style="display:none;">
+                <button id="btn-analyze-proj" class="btn btn-action-proj" onclick="analyzeProjectionsOnly()">
+                  📊 Analyze Projections
+                </button>
+                <span class="step-action-note">Adds financial analysis to the existing memo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-connector"></div>
+
+          <!-- ── STEP 3: Transcripts (Optional) ── -->
+          <div class="step-block" id="step-transcripts">
+            <div class="step-header">
+              <div class="step-badge step-badge-optional">3</div>
+              <div class="step-meta">
+                <span class="step-title">Founder Call Transcripts</span>
+                <span class="step-tag step-tag-optional">Optional</span>
+              </div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Paste founder conversations to extract signals, red flags &amp; evidence gaps.</p>
+              <div id="transcript-entries">
+                <div class="transcript-entry" data-id="1">
+                  <div class="transcript-header">
+                    <input type="text" placeholder="Call label (e.g. Founder Call #1 — Mar 15)" class="transcript-label" value="Call #1">
+                    <button class="btn-icon" onclick="removeTranscript(1)" title="Remove">✕</button>
+                  </div>
+                  <textarea rows="5" placeholder="Paste transcript here…" class="transcript-text" oninput="onTranscriptInput()"></textarea>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="addTranscript()" style="margin-bottom:10px;">+ Add Another Call</button>
+
+              <!-- Standalone Extract Signals button (shown after text entered & memo exists) -->
+              <div id="transcript-action-row" class="step-action-row" style="display:none;">
+                <button id="btn-analyze-transcripts" class="btn btn-action-transcript" onclick="analyzeTranscriptsOnly()">
+                  🎙️ Extract Signals
+                </button>
+                <span class="step-action-note">Adds founder signals to the existing memo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-connector"></div>
+
+          <!-- ── STEP 4: Supporting Documents (Passive) ── -->
+          <div class="step-block" id="step-docs">
+            <div class="step-header">
+              <div class="step-badge step-badge-optional">4</div>
+              <div class="step-meta">
+                <span class="step-title">Supporting Documents</span>
+                <span class="step-tag step-tag-optional">Optional</span>
+              </div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Add extra context (PPT, Excel, PDF, Word, or text files) to instantly parse and auto-include their impact in your memo.</p>
+              <div id="doc-drop-zone-small" class="drop-zone-small" onclick="document.getElementById('doc-file-input').click()">
+                <input type="file" id="doc-file-input" accept=".ppt,.pptx,.xls,.xlsx,.pdf,.txt,.csv,.doc,.docx" hidden>
+                <div id="doc-file-badge" class="doc-file-badge">
+                  <span class="doc-file-badge-icon">📎</span>
+                  <span id="doc-file-badge-name">Drop files or click to browse</span>
+                </div>
+              </div>
+              <div id="doc-list" class="doc-list"></div>
+            </div>
+          </div>
+
+          <div class="step-connector"></div>
+
+          <!-- ====== GENERATE MEMO ACTION BLOCK ====== -->
+          <div class="inline-generate-wrap" id="floater-wrap">
+            <button id="btn-generate-memo" class="floater-btn" onclick="generateFullMemo()">
+              <span class="floater-btn-icon">🧠</span>
+              <span class="floater-btn-label">Generate Memo</span>
+              <span class="floater-btn-arrow">→</span>
+            </button>
+          </div>
+
+          <div class="step-connector"></div>
+
+          <!-- ── STEP 5: Refine with Chat ── -->
+          <div class="step-block" id="step-chat">
+            <div class="step-header">
+              <div class="step-badge step-badge-optional">5</div>
+              <div class="step-meta">
+                <span class="step-title">Refine with Chat</span>
+                <span class="step-tag step-tag-optional">After Memo</span>
+              </div>
+            </div>
+            <div class="step-body">
+              <p class="step-desc">Give specific instructions to adjust any part of the generated memo.</p>
+              <div class="chat-input-row">
+                <textarea id="chat-refine-input" rows="2" placeholder="e.g. 'Don't mention names', 'Drill down on market risks'"></textarea>
+                <button id="btn-chat-send" class="btn btn-primary" onclick="refineWithChat()" style="height: fit-content; padding: 12px 20px;">Send</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end .workflow-stepper -->
+
+      </aside>
+
+      <!-- ========== RIGHT: OUTPUTS ========== -->
+      <section class="panel-right">
+
+        <!-- Live Generation Status Banner -->
+        <div id="gen-status-banner" class="gen-status-banner" style="display:none;">
+          <div class="gen-status-inner">
+            <div class="gen-status-spinner"></div>
+            <div class="gen-status-text">
+              <span id="gen-status-label">Generating core memo…</span>
+              <span id="gen-status-step" class="gen-status-step">Step 1 of 2</span>
+            </div>
+          </div>
+          <div id="gen-status-bar" class="gen-progress-bar">
+            <div id="gen-progress-fill" class="gen-progress-fill" style="width:10%"></div>
+          </div>
+        </div>
+
+        <!-- Base Memo -->
+        <div class="card output-card" id="out-base">
+          <h2>📋 Base Memo <span class="phase-tag">From Deck</span></h2>
+          <div id="out-base-content" class="output-body">
+            <p class="placeholder">Upload a pitch deck and click <strong>Generate Memo</strong> to begin.</p>
+          </div>
+        </div>
+
+        <!-- Market Research -->
+        <div class="card output-card" id="out-market">
+          <h2>🔬 Market Research <span class="phase-tag">AI Research</span></h2>
+          <div id="out-market-content" class="output-body">
+            <p class="placeholder">Market research will be generated from AI analysis of the company's sector.</p>
+          </div>
+        </div>
+
+        <!-- Addressable Market -->
+        <div class="card output-card" id="out-tam">
+          <h2>🎯 Addressable Market <span class="phase-tag">TAM / SAM / SOM</span></h2>
+          <div id="out-tam-content" class="output-body">
+            <p class="placeholder">Market sizing will appear after memo generation.</p>
+          </div>
+        </div>
+
+        <!-- SWOT Analysis -->
+        <div class="card output-card" id="out-swot">
+          <h2>🔄 SWOT Analysis <span class="phase-tag">Strategic</span></h2>
+          <div id="out-swot-content" class="output-body">
+            <p class="placeholder">SWOT analysis will be derived from all available inputs.</p>
+          </div>
+        </div>
+
+        <!-- Investment Recommendation -->
+        <div class="card output-card" id="out-decision">
+          <h2>⚖️ Investment Recommendation <span class="phase-tag">AI Verdict</span></h2>
+          <div id="out-decision-content" class="output-body">
+            <p class="placeholder">A binary invest / don't invest recommendation with logical basis.</p>
+          </div>
+        </div>
+
+        <!-- Transcript Signals -->
+        <div class="card output-card" id="out-transcript">
+          <h2>🎙️ Transcript Signals <span class="phase-tag">After Transcripts</span></h2>
+          <div id="out-transcript-content" class="output-body">
+            <p class="placeholder">Paste a founder call transcript in Step 3 to see signals.</p>
+          </div>
+        </div>
+
+        <!-- Projection Analysis -->
+        <div class="card output-card" id="out-projections">
+          <h2>📊 Projection Analysis <span class="phase-tag">After Projections</span></h2>
+          <div id="out-projections-content" class="output-body">
+            <p class="placeholder">Upload financial projections in Step 2 to see analysis.</p>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="card output-card" id="out-log">
+          <h2>📝 Activity Log</h2>
+          <div id="out-log-content" class="output-body">
+            <p class="placeholder">Actions and changes will be logged here.</p>
+          </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer class="app-footer">
+          <div class="footer-content">
+            <p>Built with ☕️ and 🤖</p>
+            <p>Made by someone who talks to too many founders and then tries to explain their models to normal people. <a href="https://www.linkedin.com/in/aditipareek1/" target="_blank">@aditi pareek</a></p>
+            <p class="disclaimer">This is for learning, not investing. I'm not a financial advisor.</p>
+          </div>
+        </footer>
+
+      </section>
+    </main>
+
+  </div><!-- end #main-app -->
+
+  <script src="app.js"></script>
+</body>
+</html>
